@@ -105,7 +105,7 @@ def main():
     if len(prods) < 1000:
         sys.exit(f'Only {len(prods)} products in the export - stopping, the export looks incomplete.')
     promo_on = promo.get('end', '') >= o.today
-    P, M, K, miss = {}, {}, {}, []
+    P, M, K, B, miss = {}, {}, {}, {}, []
     for c in codes:
         r = prods.get(c)
         if not r:
@@ -116,17 +116,20 @@ def main():
             P[c] = money(price)
             if promo_on and r.get('selldiscountmode') == '3' and num(r.get('selldiscount')) > 0:
                 M[c] = money(price * (1 - num(r['selldiscount']) / 100))
+        bc = (r.get('barcode') or '').strip()
+        if bc:
+            B[c] = bc
         avail = num(r.get('stockonhand')) - owed.get(c, 0)
         weekly = max(sold.get(c, 0), 0) / weeks
         K[c] = 3 if avail <= 0 else 2 if avail <= max(2, 2 * weekly) else 1
 
-    payload = {'d': o.today, 'p': P, 'm': {'end': promo['end'], 'label': promo['label'], 'items': M} if M else None, 'k': K}
+    payload = {'d': o.today, 'p': P, 'm': {'end': promo['end'], 'label': promo['label'], 'items': M} if M else None, 'k': K, 'b': B}
     os.makedirs(os.path.dirname(o.out), exist_ok=True)
     json.dump(encrypt(payload, pub), open(o.out, 'w'))
     if o.plain:
         json.dump(payload, open(o.plain, 'w'), indent=0)
     n = {s: sum(1 for v in K.values() if v == s) for s in (1, 2, 3)}
-    print(f'{o.today}: {len(P)} prices, {len(M)} promo items, in stock {n[1]}, low {n[2]}, out {n[3]}; '
+    print(f'{o.today}: {len(P)} prices, {len(B)} barcodes, {len(M)} promo items, in stock {n[1]}, low {n[2]}, out {n[3]}; '
           f'{len(miss)} web codes not in MoneyWorks; open-order lines for {len(owed)} codes; sales weeks {weeks:.1f}')
     if miss:
         print('Not found:', ' '.join(miss[:30]) + (' ...' if len(miss) > 30 else ''))
