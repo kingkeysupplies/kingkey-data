@@ -2,7 +2,7 @@
 
 Run once a day (scheduled task). MoneyWorks must be open on Dean's PC (MoneyWorks connector).
 Nothing here needs the customer password. Never put a password, price list or MoneyWorks export in this repo:
-only `data/live.json` (encrypted), `keys/pub.txt` (public half of the key) and these tools are committed.
+only `data/live.json` and `data/pricelist.json` (both encrypted), `keys/pub.txt`, the blank brochure template in `pdf/` (public half of the key) and these tools are committed.
 
 ## 1. Export from MoneyWorks (read only)
 
@@ -36,7 +36,13 @@ python3 tools/kk_live.py --products <products file> --orders <order page files..
 Check the printed summary: about 1300 prices, "0 web codes not in MoneyWorks" (or a short list), and
 in/low/out counts that look sensible. If the products export has fewer than 1000 rows the script stops - don't publish.
 
-Then commit `data/live.json` only and push to `main`. GitHub Pages serves it at
+Then make the PDF price list (today's level E prices written into the brochure, locked the same way):
+```
+python3 tools/kk_pdf.py --products <products file>
+```
+It prints the number of prices and any colour groups whose colours now have different prices.
+
+Then commit `data/live.json` and `data/pricelist.json` only, and push to `main`. GitHub Pages serves it at
 https://kingkeysupplies.github.io/kingkey-data/data/live.json within a few minutes.
 
 ## Rules
@@ -47,3 +53,9 @@ https://kingkeysupplies.github.io/kingkey-data/data/live.json within a few minut
   Out (3) if available <= 0, low (2) if available <= max(2, 2 weeks of average sales), else in stock (1).
 - The page ignores stock labels older than 4 days, and ignores the file completely if it is older than the price list edition.
 - When the customer password changes, the locker makes a new key: update `keys/pub.txt` from `pub:"..."` in the new page code.
+
+## PDF price list template (once per edition)
+
+`pdf/template.pdf` is the brochure with blank price boxes and `pdf/positions.json` says where each price goes.
+Both are made from the price list build kit with KK_DAILY=1 (see bro_build.py) when a new edition is built.
+`tools/kk_pdf.py` writes `sellpricee` (Electric level E, no promo discount) into the boxes and the date on the cover.

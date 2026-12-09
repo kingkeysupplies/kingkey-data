@@ -73,6 +73,15 @@ def read_sales(paths):
     return sold
 
 
+def encrypt_bytes(data, pub_b64):
+    pub = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(pub_b64))
+    eph = ec.generate_private_key(ec.SECP256R1())
+    key = eph.exchange(ec.ECDH(), pub)
+    iv = os.urandom(12)
+    epk = eph.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    return {'v': 1, 'epk': b64(epk), 'iv': b64(iv), 'c': b64(AESGCM(key).encrypt(iv, data, None))}
+
+
 def encrypt(payload, pub_b64):
     pub = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(pub_b64))
     eph = ec.generate_private_key(ec.SECP256R1())
