@@ -1,0 +1,78 @@
+<div id="kkwrap" style="font:16px/1.5 Arial,sans-serif;color:#151a26">
+<div id="kklock" style="max-width:460px;margin:30px auto;border:1px solid #e1e4ea;border-top:6px solid #F2A900;border-radius:12px;padding:24px;background:#fff">
+  <h2 style="margin:0 0 6px;font-size:26px;color:#1F2A44">Customer price list</h2>
+  <p style="margin:0 0 16px;color:#5d6474">Current prices, stock and online ordering for Kingkey Supplies customers. Enter the customer password to open it.</p>
+  <form id="kkform" autocomplete="on">
+    <input type="text" name="username" value="kingkey-customer" autocomplete="username" style="display:none">
+    <label for="kkpw" style="font-weight:bold;font-size:14px">Password</label>
+    <input id="kkpw" type="password" autocomplete="current-password" style="display:block;width:100%;box-sizing:border-box;height:48px;margin:4px 0 10px;padding:0 12px;font-size:17px;border:2px solid #1F2A44;border-radius:10px">
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px"><input id="kkrem" type="checkbox" checked> Remember on this device</label>
+    <button id="kkbtn" type="submit" style="width:100%;height:50px;border:0;border-radius:10px;background:#F2A900;color:#241a00;font-weight:bold;font-size:17px;cursor:pointer">Open price list</button>
+    <p id="kkmsg" style="min-height:1.3em;color:#C8202F;font-size:14px;margin:10px 0 0"></p>
+  </form>
+  <p style="font-size:13px;color:#5d6474;margin:6px 0 0">No password? Email <b>sales@kingkey.co.za</b> or call <b>+27 11 656 0909</b>.</p>
+</div>
+<iframe id="kkapp" title="Kingkey price list and order" style="display:none;width:100%;height:calc(100vh - 30px);height:calc(100dvh - 20px);min-height:520px;border:0;border-radius:8px"></iframe>
+<div id="kkout" style="display:none;text-align:right;margin-top:6px"><button id="kklo" type="button" style="border:0;background:none;color:#1F2A44;text-decoration:underline;cursor:pointer;font-size:14px">Lock price list</button></div>
+</div>
+<script>
+(function(){
+var E=@@E@@;
+var LIVE="https://kingkeysupplies.github.io/kingkey-data/data/live.json";
+var PDFU="https://kingkeysupplies.github.io/kingkey-data/data/pricelist.json",PRIV=null;
+// today's PDF price list (locked to this page's key) - used by the Download PDF button
+window.KKPDF=async function(){
+  if(!PRIV)throw new Error('locked');
+  var r=await fetch(PDFU+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('missing');
+  var L=await r.json();
+  var pub=await crypto.subtle.importKey('raw',d64(L.epk),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  var ak=await crypto.subtle.deriveKey({name:'ECDH',public:pub},PRIV,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(L.iv)},ak,d64(L.c)));
+};
+var T="@T@";
+function d64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function gun(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+// today's prices, promos and stock from MoneyWorks (locked to this page's key); if it can't be read the edition prices are used
+async function live(key){
+  try{
+    var pk=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(E.ki)},key,d64(E.kc)));
+    var priv=await crypto.subtle.importKey('pkcs8',pk,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+    PRIV=priv;
+    var ac=new AbortController(),tm=setTimeout(function(){ac.abort();},8000);
+    var r=await fetch(LIVE+'?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(tm);
+    if(!r.ok)return;
+    var L=await r.json();
+    var pub=await crypto.subtle.importKey('raw',d64(L.epk),{name:'ECDH',namedCurve:'P-256'},false,[]);
+    var ak=await crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['decrypt']);
+    var X=JSON.parse(await gun(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(L.iv)},ak,d64(L.c)))));
+    var D=window.KKDATA_OPEN;
+    if(X.d<E.d)return;
+    if(X.p)D.p.forEach(function(p){var v=X.p[p[0]];if(v!=null)p[2]=v;});
+    if('m' in X)D.m=X.m;
+    if((Date.now()-new Date(X.d+'T06:00:00').getTime())/864e5<=4)D.k=X.k;
+    if(X.b)D.b=X.b;
+    D.u=X.d;
+  }catch(e){}
+}
+async function open(pw,quiet){
+  var m=document.getElementById('kkmsg');
+  if(!window.crypto||!crypto.subtle||!window.DecompressionStream){m.textContent='Please update your browser (Chrome, Edge, Safari or Firefox) to open the price list.';return;}
+  m.style.color='#5d6474';m.textContent='Opening…';
+  var key;
+  try{
+    var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d64(E.s),iterations:E.n,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+    var raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(E.i)},key,d64(E.c)));
+    window.KKDATA_OPEN=JSON.parse(await gun(raw));
+  }catch(e){m.style.color='#C8202F';m.textContent=quiet?'':'That password is not right. Please try again.';try{localStorage.removeItem('kk_pw');}catch(x){}return;}
+  try{if(document.getElementById('kkrem').checked)localStorage.setItem('kk_pw',pw);}catch(x){}
+  m.textContent='Loading today’s prices and stock…';
+  await live(key);
+  var f=document.getElementById('kkapp');f.srcdoc=await gun(d64(T));
+  document.getElementById('kklock').style.display='none';f.style.display='block';document.getElementById('kkout').style.display='block';m.textContent='';
+}
+document.getElementById('kkform').addEventListener('submit',function(e){e.preventDefault();open(document.getElementById('kkpw').value.trim(),false);});
+document.getElementById('kklo').addEventListener('click',function(){try{localStorage.removeItem('kk_pw');}catch(x){}location.reload();});
+try{var s=localStorage.getItem('kk_pw');if(s)open(s,true);}catch(x){}
+})();
+</script>
