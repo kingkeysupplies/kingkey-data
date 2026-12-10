@@ -177,14 +177,33 @@ html,body{overflow-x:clip}
 .kkaw .mcol b{display:block;font-size:13px;color:var(--navy);margin-bottom:8px}
 .kkaw .mcol b small{font-weight:500;color:var(--mute);font-size:12px}
 .kkaw .mcol .pk2{display:flex;flex-wrap:wrap;gap:7px}
-.kkaw .mcol button{width:26px!important;height:26px!important;border-radius:50%!important;border:2px solid #fff!important;padding:0!important;cursor:pointer;box-shadow:0 0 0 1px #c9cfda;position:relative;transition:transform .15s}
-.kkaw .mcol button:hover{transform:scale(1.15)}
-.kkaw .mcol button.on{box-shadow:0 0 0 2.5px var(--navy)}
-.kkaw .mcol button.on:after{content:'\2713';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.kkaw .mcol .pk2 button{width:26px!important;height:26px!important;border-radius:50%!important;border:2px solid #fff!important;padding:0!important;cursor:pointer;box-shadow:0 0 0 1px #c9cfda;position:relative;transition:transform .15s}
+.kkaw .mcol .pk2 button:hover{transform:scale(1.15)}
+.kkaw .mcol .pk2 button.on{box-shadow:0 0 0 2.5px var(--navy)}
+.kkaw .mcol .pk2 button.on:after{content:'\2713';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .kkaw .mcol .sel{display:block;margin-top:8px;font-size:12.5px;color:var(--mute);min-height:18px}
 @media(max-width:520px){.kkaw .cgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:20px 10px}}
 .kkaw #kka-mi{transition:opacity .16s}
 .kkaw .mcol u{text-decoration:none;font-weight:700;color:var(--navy)}
+.kkaw .mxt{display:flex!important;align-items:center;gap:8px;margin-top:12px;border:1.5px dashed var(--gold)!important;background:#fff8e6!important;color:#5a4200!important;border-radius:14px!important;padding:10px 14px!important;font-weight:700!important;font-size:14px!important;cursor:pointer;width:100%!important}
+.kkaw .mxt span{margin-left:auto;transition:transform .2s}.kkaw .mxt.open span{transform:rotate(180deg)}
+.kkaw .mx{display:none;margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.kkaw .mx.open{display:block;animation:kkcf .3s ease}
+.kkaw .mxn{font-size:12.5px!important;color:var(--mute)!important;margin:0 0 10px!important}
+.kkaw .mxg{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.kkaw .mr{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 8px}
+.kkaw .mr.has{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.kkaw .mr .nm{flex:1;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.2;min-width:0}
+.kkaw .cdot{width:16px;height:16px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.kkaw .mr .q button{width:22px;height:26px}.kkaw .mr .q input{width:40px;height:26px;font-size:13px}
+.kkaw .mxf{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.kkaw .mxf span{flex:1;font-size:13px;font-weight:700;color:var(--navy);min-width:120px}
+.kkaw .mxf .addb{flex:0 0 auto;padding:10px 18px!important}
+.kkaw .addb.mixb{background:var(--navy)!important;color:#fff!important}
+.kkaw .it .cl{display:flex!important;align-items:center;gap:6px;color:var(--navy)!important;font-weight:600}
+.kkaw .it .cl i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+@media(max-width:520px){.kkaw .mxg{grid-template-columns:1fr}}
+@media(min-width:721px){.kkaw .md .l{justify-content:flex-start}.kkaw .md .l img{position:sticky;top:0}}
 </style>
 
 <div class="hero"><div class="w hg">
@@ -309,7 +328,6 @@ function sw(k,c){return '<span class="sw '+k+(lt(c[1])?' lt':'')+(c[2]?' fl':'')
 })();
 function isB(o){return /^Bulk/.test(o[1]);}
 function ktimg(n){return 'kt_'+n.toLowerCase().replace(/[^a-z]+/g,'_');}
-function swapImg(){if(!cur||cur[0]!=='Key tag')return;var mi=document.getElementById('kka-mi'),src=img(pick.length?ktimg(pick[pick.length-1]):cur[2]);if(mi.getAttribute('src')===src)return;mi.style.opacity=0;setTimeout(function(){mi.src=src;mi.onload=function(){mi.style.opacity=1;};},160);}
 function dots(p){var k=PC[p[0]];if(!k)return '';var a=COL[k][1];return '<span class="dots">'+a.map(function(c){return '<i style="background:'+c[1]+'" title="'+c[0]+'"></i>';}).join('')+'<em>'+a.length+' colours</em></span>';}
 var g=document.getElementById('kka-grid'),mo=document.getElementById('kka-mo');document.body.appendChild(document.getElementById('kka-mw'));
 function img(n){return IMG+n+'.jpg';}
@@ -318,29 +336,40 @@ g.innerHTML=P.map(function(p,i){var c=C[p[1]];return '<button type="button" clas
 document.getElementById('kka-f').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});var c=b.getAttribute('data-c');[].forEach.call(g.children,function(x){x.style.display=(c==='all'||x.getAttribute('data-c')===c)?'':'none';});});
 g.addEventListener('click',function(e){var b=e.target.closest('.p');if(!b)return;var p=P[+b.getAttribute('data-i')];
  document.getElementById('kka-mi').src=img(p[2]);document.getElementById('kka-mi').alt=p[0];document.getElementById('kka-mc').textContent=C[p[1]][0];document.getElementById('kka-mt').textContent=p[0];document.getElementById('kka-md').textContent=p[3];
- cur=p;pick=[];if(p[0]==='Key tag')COL.t[1].forEach(function(c){(new Image()).src=img(ktimg(c[0]));});var mc=document.getElementById('kka-mcol'),ck=PC[p[0]];if(ck){mc.style.display='';mc.innerHTML='<b>'+COL[ck][1].length+' colours available <small>&middot; tap to choose colours for <u>bulk</u> orders</small></b><div class="pk2">'+COL[ck][1].map(function(c,j){return '<button type="button" data-cj="'+j+'" title="'+c[0]+'" aria-label="'+c[0]+'" style="background:'+c[1]+'"></button>';}).join('')+'</div><span class="sel" id="kka-sel">Other packs come in assorted colours.</span>';}else{mc.style.display='none';mc.innerHTML='';}
- cur=p;document.getElementById('kka-mo2').innerHTML=p[4].map(function(o,j){var k=key(p,o),inL=L.some(function(x){return x.k===k;});return '<div class="o"><img loading="lazy" src="'+img(o[0])+'" alt=""><div><b>'+esc(o[1])+'</b><span>'+esc(o[3])+'</span>'+(o[2]?'<span style="margin-top:4px"><code>'+esc(o[2])+'</code></span>':'')+'<div class="ad"><span class="q"><button type="button" data-d="-1" aria-label="Less">&minus;</button><input type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-d="1" aria-label="More">+</button></span><button type="button" class="addb'+(inL?' done':'')+'" data-j="'+j+'"'+(isB(o)?' data-bulk':'')+'>'+(inL?'&#10003; Added':'Add')+'</button></div></div></div>';}).join('');
+ cur=p;mixOpen=false;if(p[0]==='Key tag')COL.t[1].forEach(function(c){(new Image()).src=img(ktimg(c[0]));});var mc=document.getElementById('kka-mcol'),ck=PC[p[0]];if(ck){var A=COL[ck][1],un=COL[ck][0].toLowerCase();mc.style.display='';mc.innerHTML='<b>'+A.length+' colours available'+(p[0]==='Key tag'?' <small>&middot; tap a colour to see it</small>':'')+'</b><div class="pk2">'+A.map(function(c,j){return '<button type="button" data-cj="'+j+'" title="'+c[0]+'" aria-label="'+c[0]+'" style="background:'+c[1]+'"></button>';}).join('')+'</div><button type="button" class="mxt" id="kka-mxt">&#127912; Mix your own bulk colours <span>&#9662;</span></button><div class="mx" id="kka-mx"><p class="mxn">Enter how many '+un+' you want in each colour. Pre-packs, blister packs, display boxes and jars come in assorted colours.</p><div class="mxg">'+A.map(function(c,j){return '<div class="mr" data-cj="'+j+'"><span class="cdot" style="background:'+c[1]+'"></span><span class="nm">'+c[0]+'</span><span class="q"><button type="button" data-md="-10" aria-label="Less">&minus;</button><input type="number" min="0" step="10" value="0" data-mi="'+j+'" aria-label="'+c[0]+' quantity"><button type="button" data-md="10" aria-label="More">+</button></span></div>';}).join('')+'</div><div class="mxf"><span id="kka-mxs">Total: 0 '+un+'</span><button type="button" class="addb" id="kka-mxa">Add mix to enquiry list</button></div></div>';}else{mc.style.display='none';mc.innerHTML='';}
+ cur=p;document.getElementById('kka-mo2').innerHTML=p[4].map(function(o,j){var k=key(p,o),inL=L.some(function(x){return x.k===k;});return '<div class="o"><img loading="lazy" src="'+img(o[0])+'" alt=""><div><b>'+esc(o[1])+'</b><span>'+esc(PC[p[0]]&&isB(o)?'Mix your own colours, any quantity':o[3])+'</span>'+(o[2]&&!(PC[p[0]]&&isB(o))?'<span style="margin-top:4px"><code>'+esc(o[2])+'</code></span>':'')+(PC[p[0]]&&isB(o)?'<div class="ad"><button type="button" class="addb mixb">Choose colours &amp; qty</button></div>':'<div class="ad"><span class="q"><button type="button" data-d="-1" aria-label="Less">&minus;</button><input type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-d="1" aria-label="More">+</button></span><button type="button" class="addb'+(inL?' done':'')+'" data-j="'+j+'"'+(isB(o)?' data-bulk':'')+'>'+(inL?'&#10003; Added':'Add')+'</button></div>')+'</div></div>';}).join('');
  mo.classList.add('open');document.documentElement.style.overflow='hidden';});
 function close(){mo.classList.remove('open');document.documentElement.style.overflow='';}
-var L=[],cur=null,pick=[];try{L=JSON.parse(localStorage.getItem('kk_enq')||'[]')||[];}catch(e){L=[];}
+var L=[],cur=null,mixOpen=false;try{L=JSON.parse(localStorage.getItem('kk_enq')||'[]')||[];}catch(e){L=[];}
 function key(p,o){return p[0]+'|'+o[1]+'|'+(o[2]||'');}
 function save(){try{localStorage.setItem('kk_enq',JSON.stringify(L));}catch(e){}}
 var fab=document.getElementById('kka-fab'),dr=document.getElementById('kka-dr'),items=document.getElementById('kka-items');
 function count(){var n=L.length;document.getElementById('kka-n').textContent=n;fab.classList.toggle('show',n>0);}
-function add(p,o,q){var cl=PC[p[0]]&&isB(o)&&pick.length?pick.join(', '):'',k=key(p,o)+(cl?'|'+cl:''),f=L.filter(function(x){return x.k===k;})[0];if(f)f.q=q;else L.push({k:k,n:p[0],t:o[1],c:o[2]||'',d:o[3],i:o[0],q:q,cl:cl});save();count();fab.classList.remove('bump');void fab.offsetWidth;fab.classList.add('bump');}
-function draw(){items.innerHTML=L.length?L.map(function(x,i){return '<div class="it"><img src="'+img(x.i)+'" alt=""><div><b>'+esc(x.n)+' &middot; '+esc(x.t)+'</b><span>'+(x.c?esc(x.c)+' &middot; ':'')+esc(x.d)+'</span>'+(x.cl?'<span style="color:var(--navy);font-weight:600">Colours: '+esc(x.cl)+'</span>':'')+'<button type="button" class="rm" data-r="'+i+'">Remove</button></div><span class="q"><button type="button" data-qd="-1" data-qi="'+i+'" aria-label="Less">&minus;</button><input type="number" min="1" value="'+x.q+'" data-qi="'+i+'" aria-label="Quantity"><button type="button" data-qd="1" data-qi="'+i+'" aria-label="More">+</button></span></div>';}).join(''):'<p class="empty">Your list is empty. Open a product and press <b>Add</b> next to the packaging you want.</p>';}
+function add(p,o,q){var cl='',k=key(p,o),f=L.filter(function(x){return x.k===k;})[0];if(f)f.q=q;else L.push({k:k,n:p[0],t:o[1],c:o[2]||'',d:o[3],i:o[0],q:q,cl:cl});save();count();fab.classList.remove('bump');void fab.offsetWidth;fab.classList.add('bump');}
+function draw(){items.innerHTML=L.length?L.map(function(x,i){return '<div class="it"><img src="'+img(x.i)+'" alt=""><div><b>'+esc(x.n)+' &middot; '+esc(x.t)+'</b>'+(x.h?'<span class="cl"><i style="background:'+x.h+'"></i>'+esc(x.d)+'</span>':'<span>'+(x.c?esc(x.c)+' &middot; ':'')+esc(x.d)+'</span>')+(x.cl?'<span style="color:var(--navy);font-weight:600">Colours: '+esc(x.cl)+'</span>':'')+'<button type="button" class="rm" data-r="'+i+'">Remove</button></div><span class="q"><button type="button" data-qd="-1" data-qi="'+i+'" aria-label="Less">&minus;</button><input type="number" min="1" value="'+x.q+'" data-qi="'+i+'" aria-label="Quantity"><button type="button" data-qd="1" data-qi="'+i+'" aria-label="More">+</button></span></div>';}).join(''):'<p class="empty">Your list is empty. Open a product and press <b>Add</b> next to the packaging you want.</p>';}
 function openL(){close();draw();document.getElementById('kka-msg').textContent='';dr.classList.add('open');document.documentElement.style.overflow='hidden';}
 function closeL(){dr.classList.remove('open');document.documentElement.style.overflow='';}
-document.getElementById('kka-mo2').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var box=b.closest('.ad'),inp=box.querySelector('input');
+document.getElementById('kka-mo2').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.classList.contains('mixb')){openMix(true);return;}var box=b.closest('.ad'),inp=box.querySelector('input');
  if(b.hasAttribute('data-d')){inp.value=Math.max(1,(parseInt(inp.value,10)||1)+(+b.getAttribute('data-d')));return;}
  if(b.classList.contains('addb')){add(cur,cur[4][+b.getAttribute('data-j')],Math.max(1,parseInt(inp.value,10)||1));b.classList.add('done');b.innerHTML='&#10003; Added';}});
-document.getElementById('kka-mcol').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=COL[PC[cur[0]]][1],n=a[+b.getAttribute('data-cj')][0],i=pick.indexOf(n);if(i<0)pick.push(n);else pick.splice(i,1);b.classList.toggle('on',i<0);swapImg();document.getElementById('kka-sel').textContent=pick.length?'Chosen: '+pick.join(', '):'Other packs come in assorted colours.';[].forEach.call(document.querySelectorAll('#kka-mo2 .addb.done[data-bulk]'),function(x){x.classList.remove('done');x.textContent='Add';});});
+function showC(n){if(!cur||cur[0]!=='Key tag')return;var mi=document.getElementById('kka-mi'),src=img(n?ktimg(n):cur[2]);if(mi.getAttribute('src')===src)return;mi.style.opacity=0;setTimeout(function(){mi.src=src;mi.onload=function(){mi.style.opacity=1;};},160);}
+function mixTot(){var t=0;[].forEach.call(document.querySelectorAll('#kka-mx input'),function(x){var v=Math.max(0,parseInt(x.value,10)||0);t+=v;x.closest('.mr').classList.toggle('has',v>0);});document.getElementById('kka-mxs').textContent='Total: '+t+' '+COL[PC[cur[0]]][0].toLowerCase();var a=document.getElementById('kka-mxa');a.classList.remove('done');a.textContent='Add mix to enquiry list';return t;}
+function openMix(on){var mx=document.getElementById('kka-mx'),t=document.getElementById('kka-mxt');if(!mx)return;mixOpen=on===undefined?!mixOpen:on;mx.classList.toggle('open',mixOpen);t.classList.toggle('open',mixOpen);if(mixOpen)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'});},60);}
+document.getElementById('kka-mcol').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var A=COL[PC[cur[0]]][1];
+ if(b.id==='kka-mxt'){openMix();return;}
+ if(b.hasAttribute('data-cj')){showC(A[+b.getAttribute('data-cj')][0]);return;}
+ if(b.hasAttribute('data-md')){var r=b.closest('.mr'),inp=r.querySelector('input');inp.value=Math.max(0,(parseInt(inp.value,10)||0)+(+b.getAttribute('data-md')));showC(A[+r.getAttribute('data-cj')][0]);mixTot();return;}
+ if(b.id==='kka-mxa'){var o=cur[4].filter(isB)[0],n=0,tot=0,un=COL[PC[cur[0]]][0].toLowerCase();[].forEach.call(document.querySelectorAll('#kka-mx input'),function(x){var q=Math.max(0,parseInt(x.value,10)||0);if(!q)return;var c=A[+x.getAttribute('data-mi')],k=cur[0]+'|Bulk|'+c[0],f=L.filter(function(y){return y.k===k;})[0];if(f)f.q=q;else L.push({k:k,n:cur[0],t:'Bulk',c:'',d:c[0],h:c[1],i:cur[0]==='Key tag'?ktimg(c[0]):o[0],q:q,s:10});n++;tot+=q;x.value=0;});
+  if(!n){document.getElementById('kka-mxs').textContent='Enter a quantity for at least one colour.';return;}
+  save();count();fab.classList.remove('bump');void fab.offsetWidth;fab.classList.add('bump');[].forEach.call(document.querySelectorAll('#kka-mx .mr'),function(r){r.classList.remove('has');});document.getElementById('kka-mxs').textContent='Added '+tot+' '+un+' in '+n+' colour'+(n>1?'s':'')+'.';b.classList.add('done');b.innerHTML='&#10003; Added to list';}});
+document.getElementById('kka-mcol').addEventListener('input',function(e){if(e.target.hasAttribute('data-mi')){showC(COL[PC[cur[0]]][1][+e.target.getAttribute('data-mi')][0]);mixTot();}});
+document.getElementById('kka-mcol').addEventListener('focusin',function(e){if(e.target.hasAttribute('data-mi'))showC(COL[PC[cur[0]]][1][+e.target.getAttribute('data-mi')][0]);});
 document.getElementById('kka-golist').addEventListener('click',openL);
 fab.addEventListener('click',openL);
 document.getElementById('kka-dx').addEventListener('click',closeL);
 dr.addEventListener('click',function(e){if(e.target===dr){closeL();return;}var b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-r')){L.splice(+b.getAttribute('data-r'),1);save();count();draw();}
- else if(b.hasAttribute('data-qd')){var i=+b.getAttribute('data-qi');L[i].q=Math.max(1,L[i].q+(+b.getAttribute('data-qd')));save();draw();}});
+ else if(b.hasAttribute('data-qd')){var i=+b.getAttribute('data-qi');L[i].q=Math.max(1,L[i].q+(+b.getAttribute('data-qd'))*(L[i].s||1));save();draw();}});
 items.addEventListener('change',function(e){var t=e.target;if(t.hasAttribute('data-qi')){var i=+t.getAttribute('data-qi');L[i].q=Math.max(1,parseInt(t.value,10)||1);save();draw();}});
 function v(id){return document.getElementById(id).value.trim();}
 function text(){return 'Key accessories enquiry\n\n'+L.map(function(x){return x.q+' x '+(x.c?x.c+' - ':'')+x.n+' ('+x.t+', '+x.d+')'+(x.cl?' - colours: '+x.cl:'');}).join('\n')+'\n\nName: '+v('kka-nm')+'\nCompany/store: '+v('kka-co')+'\nEmail: '+v('kka-em')+'\nPhone: '+v('kka-ph')+(v('kka-nt')?'\n\nNotes: '+v('kka-nt'):'')+'\n\n(Sent from kingkey.co.za/key-accessories)';}
