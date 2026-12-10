@@ -183,6 +183,8 @@ html,body{overflow-x:clip}
 .kkaw .mcol button.on:after{content:'\2713';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .kkaw .mcol .sel{display:block;margin-top:8px;font-size:12.5px;color:var(--mute);min-height:18px}
 @media(max-width:520px){.kkaw .cgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:20px 10px}}
+.kkaw #kka-mi{transition:opacity .16s}
+.kkaw .mcol u{text-decoration:none;font-weight:700;color:var(--navy)}
 </style>
 
 <div class="hero"><div class="w hg">
@@ -218,7 +220,7 @@ html,body{overflow-x:clip}
 </div></section>
 
 <section class="cc" id="kka-colours"><div class="w">
-  <div class="sh"><div><span class="eb"><i></i>Colour chart</span><h2>Pick your colours</h2><p class="sub">Colour-code keys by room, department or customer. These are the colours we stock. Open a product above to choose your colours when you add it to your enquiry.</p></div></div>
+  <div class="sh"><div><span class="eb"><i></i>Colour chart</span><h2>Pick your colours</h2><p class="sub">Colour-code keys by room, department or customer. These are the colours we stock. Bulk packs can be made up in the colours you choose; pre-packs, blister packs, display boxes and jars come in assorted colours.</p></div></div>
   <div class="ctabs" id="kka-ct"></div>
   <div id="kka-cp"></div>
 </div></section>
@@ -305,6 +307,9 @@ function sw(k,c){return '<span class="sw '+k+(lt(c[1])?' lt':'')+(c[2]?' fl':'')
  cp.innerHTML=Object.keys(COL).map(function(k,n){return '<div class="cpan'+(n?'':' on')+'" data-k="'+k+'"><div class="cgrid">'+COL[k][1].map(function(c){return '<div class="cs">'+sw(k,c)+'<span>'+c[0]+'</span></div>';}).join('')+'</div></div>';}).join('');
  ct.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-k');[].forEach.call(ct.children,function(x){x.classList.toggle('on',x===b);});[].forEach.call(cp.children,function(x){x.classList.toggle('on',x.getAttribute('data-k')===k);});});
 })();
+function isB(o){return /^Bulk/.test(o[1]);}
+function ktimg(n){return 'kt_'+n.toLowerCase().replace(/[^a-z]+/g,'_');}
+function swapImg(){if(!cur||cur[0]!=='Key tag')return;var mi=document.getElementById('kka-mi'),src=img(pick.length?ktimg(pick[pick.length-1]):cur[2]);if(mi.getAttribute('src')===src)return;mi.style.opacity=0;setTimeout(function(){mi.src=src;mi.onload=function(){mi.style.opacity=1;};},160);}
 function dots(p){var k=PC[p[0]];if(!k)return '';var a=COL[k][1];return '<span class="dots">'+a.map(function(c){return '<i style="background:'+c[1]+'" title="'+c[0]+'"></i>';}).join('')+'<em>'+a.length+' colours</em></span>';}
 var g=document.getElementById('kka-grid'),mo=document.getElementById('kka-mo');document.body.appendChild(document.getElementById('kka-mw'));
 function img(n){return IMG+n+'.jpg';}
@@ -313,8 +318,8 @@ g.innerHTML=P.map(function(p,i){var c=C[p[1]];return '<button type="button" clas
 document.getElementById('kka-f').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});var c=b.getAttribute('data-c');[].forEach.call(g.children,function(x){x.style.display=(c==='all'||x.getAttribute('data-c')===c)?'':'none';});});
 g.addEventListener('click',function(e){var b=e.target.closest('.p');if(!b)return;var p=P[+b.getAttribute('data-i')];
  document.getElementById('kka-mi').src=img(p[2]);document.getElementById('kka-mi').alt=p[0];document.getElementById('kka-mc').textContent=C[p[1]][0];document.getElementById('kka-mt').textContent=p[0];document.getElementById('kka-md').textContent=p[3];
- cur=p;pick=[];var mc=document.getElementById('kka-mcol'),ck=PC[p[0]];if(ck){mc.style.display='';mc.innerHTML='<b>'+COL[ck][1].length+' colours available <small>&middot; tap to choose (optional)</small></b><div class="pk2">'+COL[ck][1].map(function(c,j){return '<button type="button" data-cj="'+j+'" title="'+c[0]+'" aria-label="'+c[0]+'" style="background:'+c[1]+'"></button>';}).join('')+'</div><span class="sel" id="kka-sel">No colours chosen: we will send assorted.</span>';}else{mc.style.display='none';mc.innerHTML='';}
- cur=p;document.getElementById('kka-mo2').innerHTML=p[4].map(function(o,j){var k=key(p,o),inL=L.some(function(x){return x.k===k;});return '<div class="o"><img loading="lazy" src="'+img(o[0])+'" alt=""><div><b>'+esc(o[1])+'</b><span>'+esc(o[3])+'</span>'+(o[2]?'<span style="margin-top:4px"><code>'+esc(o[2])+'</code></span>':'')+'<div class="ad"><span class="q"><button type="button" data-d="-1" aria-label="Less">&minus;</button><input type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-d="1" aria-label="More">+</button></span><button type="button" class="addb'+(inL?' done':'')+'" data-j="'+j+'">'+(inL?'&#10003; Added':'Add')+'</button></div></div></div>';}).join('');
+ cur=p;pick=[];if(p[0]==='Key tag')COL.t[1].forEach(function(c){(new Image()).src=img(ktimg(c[0]));});var mc=document.getElementById('kka-mcol'),ck=PC[p[0]];if(ck){mc.style.display='';mc.innerHTML='<b>'+COL[ck][1].length+' colours available <small>&middot; tap to choose colours for <u>bulk</u> orders</small></b><div class="pk2">'+COL[ck][1].map(function(c,j){return '<button type="button" data-cj="'+j+'" title="'+c[0]+'" aria-label="'+c[0]+'" style="background:'+c[1]+'"></button>';}).join('')+'</div><span class="sel" id="kka-sel">Other packs come in assorted colours.</span>';}else{mc.style.display='none';mc.innerHTML='';}
+ cur=p;document.getElementById('kka-mo2').innerHTML=p[4].map(function(o,j){var k=key(p,o),inL=L.some(function(x){return x.k===k;});return '<div class="o"><img loading="lazy" src="'+img(o[0])+'" alt=""><div><b>'+esc(o[1])+'</b><span>'+esc(o[3])+'</span>'+(o[2]?'<span style="margin-top:4px"><code>'+esc(o[2])+'</code></span>':'')+'<div class="ad"><span class="q"><button type="button" data-d="-1" aria-label="Less">&minus;</button><input type="number" min="1" value="1" aria-label="Quantity"><button type="button" data-d="1" aria-label="More">+</button></span><button type="button" class="addb'+(inL?' done':'')+'" data-j="'+j+'"'+(isB(o)?' data-bulk':'')+'>'+(inL?'&#10003; Added':'Add')+'</button></div></div></div>';}).join('');
  mo.classList.add('open');document.documentElement.style.overflow='hidden';});
 function close(){mo.classList.remove('open');document.documentElement.style.overflow='';}
 var L=[],cur=null,pick=[];try{L=JSON.parse(localStorage.getItem('kk_enq')||'[]')||[];}catch(e){L=[];}
@@ -322,14 +327,14 @@ function key(p,o){return p[0]+'|'+o[1]+'|'+(o[2]||'');}
 function save(){try{localStorage.setItem('kk_enq',JSON.stringify(L));}catch(e){}}
 var fab=document.getElementById('kka-fab'),dr=document.getElementById('kka-dr'),items=document.getElementById('kka-items');
 function count(){var n=L.length;document.getElementById('kka-n').textContent=n;fab.classList.toggle('show',n>0);}
-function add(p,o,q){var cl=PC[p[0]]&&pick.length?pick.join(', '):'',k=key(p,o)+(cl?'|'+cl:''),f=L.filter(function(x){return x.k===k;})[0];if(f)f.q=q;else L.push({k:k,n:p[0],t:o[1],c:o[2]||'',d:o[3],i:o[0],q:q,cl:cl});save();count();fab.classList.remove('bump');void fab.offsetWidth;fab.classList.add('bump');}
+function add(p,o,q){var cl=PC[p[0]]&&isB(o)&&pick.length?pick.join(', '):'',k=key(p,o)+(cl?'|'+cl:''),f=L.filter(function(x){return x.k===k;})[0];if(f)f.q=q;else L.push({k:k,n:p[0],t:o[1],c:o[2]||'',d:o[3],i:o[0],q:q,cl:cl});save();count();fab.classList.remove('bump');void fab.offsetWidth;fab.classList.add('bump');}
 function draw(){items.innerHTML=L.length?L.map(function(x,i){return '<div class="it"><img src="'+img(x.i)+'" alt=""><div><b>'+esc(x.n)+' &middot; '+esc(x.t)+'</b><span>'+(x.c?esc(x.c)+' &middot; ':'')+esc(x.d)+'</span>'+(x.cl?'<span style="color:var(--navy);font-weight:600">Colours: '+esc(x.cl)+'</span>':'')+'<button type="button" class="rm" data-r="'+i+'">Remove</button></div><span class="q"><button type="button" data-qd="-1" data-qi="'+i+'" aria-label="Less">&minus;</button><input type="number" min="1" value="'+x.q+'" data-qi="'+i+'" aria-label="Quantity"><button type="button" data-qd="1" data-qi="'+i+'" aria-label="More">+</button></span></div>';}).join(''):'<p class="empty">Your list is empty. Open a product and press <b>Add</b> next to the packaging you want.</p>';}
 function openL(){close();draw();document.getElementById('kka-msg').textContent='';dr.classList.add('open');document.documentElement.style.overflow='hidden';}
 function closeL(){dr.classList.remove('open');document.documentElement.style.overflow='';}
 document.getElementById('kka-mo2').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var box=b.closest('.ad'),inp=box.querySelector('input');
  if(b.hasAttribute('data-d')){inp.value=Math.max(1,(parseInt(inp.value,10)||1)+(+b.getAttribute('data-d')));return;}
  if(b.classList.contains('addb')){add(cur,cur[4][+b.getAttribute('data-j')],Math.max(1,parseInt(inp.value,10)||1));b.classList.add('done');b.innerHTML='&#10003; Added';}});
-document.getElementById('kka-mcol').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=COL[PC[cur[0]]][1],n=a[+b.getAttribute('data-cj')][0],i=pick.indexOf(n);if(i<0)pick.push(n);else pick.splice(i,1);b.classList.toggle('on',i<0);document.getElementById('kka-sel').textContent=pick.length?'Chosen: '+pick.join(', '):'No colours chosen: we will send assorted.';[].forEach.call(document.querySelectorAll('#kka-mo2 .addb.done'),function(x){x.classList.remove('done');x.textContent='Add';});});
+document.getElementById('kka-mcol').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=COL[PC[cur[0]]][1],n=a[+b.getAttribute('data-cj')][0],i=pick.indexOf(n);if(i<0)pick.push(n);else pick.splice(i,1);b.classList.toggle('on',i<0);swapImg();document.getElementById('kka-sel').textContent=pick.length?'Chosen: '+pick.join(', '):'Other packs come in assorted colours.';[].forEach.call(document.querySelectorAll('#kka-mo2 .addb.done[data-bulk]'),function(x){x.classList.remove('done');x.textContent='Add';});});
 document.getElementById('kka-golist').addEventListener('click',openL);
 fab.addEventListener('click',openL);
 document.getElementById('kka-dx').addEventListener('click',closeL);
