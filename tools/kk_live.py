@@ -132,7 +132,10 @@ def main():
         weekly = max(sold.get(c, 0), 0) / weeks
         K[c] = 3 if avail <= 0 else 2 if avail <= max(2, 2 * weekly) else 1
 
-    payload = {'d': o.today, 'p': P, 'm': {'end': promo['end'], 'label': promo['label'], 'items': M} if M else None, 'k': K, 'b': B}
+    # products added since the locked edition data was made: the page inserts each row after code 'a'
+    xp = os.path.join(ROOT, 'tools', 'extra.json')
+    X = json.load(open(xp)) if os.path.exists(xp) else []
+    payload = {'d': o.today, 'p': P, 'm': {'end': promo['end'], 'label': promo['label'], 'items': M} if M else None, 'k': K, 'b': B, 'x': X}
     os.makedirs(os.path.dirname(o.out), exist_ok=True)
     json.dump(encrypt(payload, pub), open(o.out, 'w'))
     if o.plain:

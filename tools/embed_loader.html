@@ -47,6 +47,7 @@ async function live(key){
     var X=JSON.parse(await gun(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(L.iv)},ak,d64(L.c)))));
     var D=window.KKDATA_OPEN;
     if(X.d<E.d)return;
+    if(X.x)X.x.forEach(function(e){if(D.p.some(function(r){return r[0]===e.r[0];}))return;var i=D.p.findIndex(function(r){return r[0]===e.a;});D.p.splice(i<0?D.p.length:i+1,0,e.r);});
     if(X.p)D.p.forEach(function(p){var v=X.p[p[0]];if(v!=null)p[2]=v;});
     if('m' in X)D.m=X.m;
     if((Date.now()-new Date(X.d+'T06:00:00').getTime())/864e5<=4)D.k=X.k;
