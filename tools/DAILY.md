@@ -14,7 +14,7 @@ a. Products (one call), `export_records`:
    - format `[code]\t[sellpricee]\t[selldiscountmode]\t[selldiscount]\t[stockonhand]\t[description]\t[comment]\t[supplier]\t[barcode]\t[category1]\t[category2]\n`
      (the extra columns only make the result big enough to be saved to a file)
 
-b. Open sales orders, `export_records`, format `xml`, search `type="SOC" and ordershipped<ordertotal`,
+b. Open sales orders, `export_records`, format `xml`, search `type="SOI"` (SOI = open; SOC = closed, never use it here),
    limit `10`, start `0`, then `10`, `20`, ... until a page has fewer than 10 transactions (found= shows the total).
    Never ask for more than 10 per call (bigger pages fail).
 

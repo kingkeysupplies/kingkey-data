@@ -3,7 +3,7 @@
 
 Inputs are MoneyWorks exports saved to files by the daily task (see tools/DAILY.md):
   --products  product export: code, sellpricee, selldiscountmode, selldiscount, stockonhand (tab separated, header row)
-  --orders    open sales order XML pages (type SOC, ordershipped<ordertotal), one or more files
+  --orders    open sales order XML pages (type SOI), one or more files
   --sales     server-side Analyse output (code <tab> qty), one or more files covering the last ~3 months
   --since     first day covered by the sales files (yyyy-mm-dd)
 The result is encrypted to the public key in keys/pub.txt (ECDH P-256 + AES-256-GCM), so only the
